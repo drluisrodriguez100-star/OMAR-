@@ -110,7 +110,8 @@ function alerts(c){const b=bed(c);if(!b)return[];const t=today(),o=[];
   if(r<0)A('alta',a.d+': terminó hace '+(-r)+' d','Finalizó '+fd(fin)+'. Suspender, extender o borrar.');
   else if(r===0)A('alta',a.d+': finaliza HOY','Día '+n+' de '+a.dias);
   else if(r===1)A('media',a.d+': finaliza mañana','Día '+n+' de '+a.dias+' · fin '+fd(fin));
-  else if(r<=3&&n>=1)A('info',a.d+': quedan '+(r+1)+' días','Día '+n+' de '+a.dias+' · fin '+fd(fin))}
+  else if(r<=3&&n>=1)A('info',a.d+': quedan '+(r+1)+' días','Día '+n+' de '+a.dias+' · fin '+fd(fin))
+  if(r>=0&&/confirmar|no definida|no consignada/i.test(a.obs||''))A('media',a.d+': duración a confirmar con Infectología','Día '+n+' · fin provisorio '+fd(fin))}
  const atbAct=b.atb.some(a=>atbInfo(a,t).act);
  const cult=b.est.filter(e=>!e.ok&&/cultivo|BAL/i.test(e.t));
  if(atbAct&&cult.length)A('media','ATB en curso con '+cult.length+' cultivo'+(cult.length>1?'s':'')+' pendiente'+(cult.length>1?'s':''),cult.map(e=>e.t).join(', ')+'. Revisar resultado para ajustar.');
