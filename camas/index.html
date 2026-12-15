@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda camas 20–28</title>
-<meta name="claude:search" content="Agenda diaria para nueve camas de internación, de la 20 a la 28, donde se cargan antibióticos con días de tratamiento, laboratorios, imágenes y estudios pendientes. Muestra alertas cuando un antibiótico finaliza, cuando la última radiografía tiene más de tres días y cuando hay estudios para hoy o los próximos días. Es como un tablero de pase de sala o un checklist de seguimiento por cama, y se libera la cama con un botón al alta.">
+<meta name="claude:search" content="Agenda diaria para nueve camas de internación, de la 20 a la 28, con hallazgos del pase de sala por colores (crítico, importante, mejora, en meta), lista de tareas para el médico a cargo con casillas para tildar, y seguimiento de lo pendiente por más de 48 horas. Se cargan antibióticos con días de tratamiento, laboratorios, imágenes y estudios pendientes. Muestra alertas cuando un antibiótico finaliza, cuando la última radiografía tiene más de tres días y cuando hay estudios para hoy o los próximos días. Es como un tablero de pase de sala o un checklist de seguimiento por cama, y se libera la cama con un botón al alta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -73,13 +73,34 @@ input,select,textarea{border:2px solid var(--line);background:var(--bg);border-r
 .bar i.end{background:var(--hi)}
 #st{font-size:13px;color:var(--mut)}
 .empty{background:var(--card);padding:14px;border-radius:12px}
+nav{overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 auto;font-size:14px;padding:12px 7px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 14px;font-size:13px;color:var(--mut)}
+.leg b{color:var(--ink)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
+.kpi.k3 div:first-child{background:var(--card);color:inherit}.kpi .r{color:var(--hi)}
+.flt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+.hz{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px;border-radius:12px;background:var(--card);margin:8px 0;border-left:6px solid var(--lc)}
+.hz.nock{grid-template-columns:minmax(0,1fr)}
+.hz.ok{opacity:.55}.hz p{margin:2px 0}
+.hz .ck{width:26px;height:26px;min-height:26px;margin:2px 0 0;accent-color:var(--em);cursor:pointer}
+.hh{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.lb{color:#fff;font-size:12px;font-weight:800;border-radius:6px;padding:1px 8px}
+.hc{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mut,.hz .ev,.hz .mt{color:var(--mut);font-size:13px}.hz .q{font-size:14px}
+.gd{font-size:13px;color:var(--emk);font-weight:600}
+.per{color:var(--hi);font-weight:800}
+.para{letter-spacing:.12em;font-size:13px;font-weight:800;color:var(--mut);margin:16px 0 4px}
+table.sg{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 18px}
+.sg th,.sg td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}.sg th:first-child,.sg td:first-child{text-align:start}
+.sg th{font-size:12px;color:var(--mut);font-weight:600}
+.dbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.dbar i{display:block;height:12px;border-radius:4px;background:var(--em)}
 </style>
 </head>
 <body>
 <header><div class="w">
 <h1>Camas 20–28</h1>
-<p>Antibióticos · laboratorio · imágenes · estudios</p>
-<nav role="tablist"><button role="tab" data-v="hoy">Hoy y alertas</button><button role="tab" data-v="camas">Camas</button></nav>
+<p>Pase de sala · hallazgos · tareas · seguimiento</p>
+<nav role="tablist"><button role="tab" data-v="hoy">Hoy</button><button role="tab" data-v="hall">Hallazgos</button><button role="tab" data-v="tareas">Tareas</button><button role="tab" data-v="seg">Seguimiento</button><button role="tab" data-v="camas">Camas</button></nav>
 </div></header>
 <div class="w" style="padding:10px 16px 0"><p id="st" style="margin:0"></p></div>
 <main class="w" id="app"><p>Cargando…</p></main>
@@ -88,7 +109,10 @@ input,select,textarea{border:2px solid var(--line);background:var(--bg);border-r
 const CAMAS=[20,21,22,23,24,25,26,27,28],K='camasUTI.v1';
 const TIMG=['Rx tórax','Rx abdomen','Rx otra','TAC','Ecografía','Ecocardiograma','RMN','Otra'];
 const TEST=['Hemocultivo','Urocultivo','Cultivo de secreción','Mini-BAL / aspirado','Interconsulta','Procedimiento','Otro'];
-let B={},view='hoy',day=today(),db=null,ready=false,local=false,openForm=null;
+let B={},view='hoy',day=today(),db=null,ready=false,local=false,openForm=null,fC='',fL='',fE='abiertos',fQ='';
+const LV={critica:{n:'Crítico',s:'atender primero',c:'#c8102e'},importante:{n:'Importante',s:'resolver hoy',c:'#d9630b'},mejora:{n:'Mejora',s:'o cerca de la meta',c:'#b98900'},ok:{n:'En meta',s:'controlado',c:'#00a86b'}};
+const LR={critica:0,importante:1,mejora:2,ok:3};
+const lvOf=x=>x.lv==='alta'?'critica':x.lv==='media'?'importante':LV[x.lv]?x.lv:'importante';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function p2(n){return String(n).padStart(2,"0")}
@@ -112,7 +136,7 @@ function alerts(c){const b=bed(c);if(!b)return[];const t=today(),o=[];
   else if(r===1)A('media',a.d+': finaliza mañana','Día '+n+' de '+a.dias+' · fin '+fd(fin));
   else if(r<=3&&n>=1)A('info',a.d+': quedan '+(r+1)+' días','Día '+n+' de '+a.dias+' · fin '+fd(fin))
   if(r>=0&&/confirmar|no definida|no consignada/i.test(a.obs||''))A('media',a.d+': duración a confirmar con Infectología','Día '+n+' · fin provisorio '+fd(fin))}
- for(const x of b.rev||[])if(!x.ok)A(x.lv==='alta'?'alta':'media','Indicación: '+x.q,x.d||'');
+ for(const x of b.rev||[])if(!x.ok){const L=lvOf(x);A(L==='critica'?'alta':L==='importante'?'media':'info',(x.hoy?'Hoy: '+x.hoy:x.q),x.hoy?x.q:(x.d||''))}
  const atbAct=b.atb.some(a=>atbInfo(a,t).act);
  const cult=b.est.filter(e=>!e.ok&&/cultivo|BAL/i.test(e.t));
  if(atbAct&&cult.length)A('media','ATB en curso con '+cult.length+' cultivo'+(cult.length>1?'s':'')+' pendiente'+(cult.length>1?'s':''),cult.map(e=>e.t).join(', ')+'. Revisar resultado para ajustar.');
@@ -134,6 +158,7 @@ function allAlerts(){return CAMAS.flatMap(alerts).sort((a,b)=>RANK[a.lv]-RANK[b.
 /* ---------- vistas ---------- */
 function vHoy(){const al=allAlerts(),t=today(),occ=CAMAS.filter(bed),atbN=occ.reduce((s,c)=>s+bed(c).atb.filter(a=>atbInfo(a,t).act).length,0);
  let h=`<div class="kpi"><div><b>${al.filter(a=>a.lv==='alta').length}</b><span>alertas urgentes</span></div><div><b>${atbN}</b><span>ATB en curso</span></div><div><b>${occ.length}/9</b><span>camas ocupadas</span></div></div>`;
+ {const F=finds().filter(x=>!x.ok);h+=`<button class="btn g" data-v="tareas" style="width:100%;margin:0 0 14px;text-align:start">📋 ${F.length} tareas abiertas · ${F.filter(x=>x.L==='critica').length} críticas · ${F.filter(x=>x.age>=2).length} persistentes ≥ 48 h →</button>`}
  h+='<h2>Alertas</h2>';
  h+=al.length?'<ul class="al">'+al.map(a=>`<li class="${a.lv}" data-open="${a.c}"><span class="cm">${a.c}</span><span><span class="lv ${a.lv}">${a.lv==='alta'?'Urgente':a.lv==='media'?'Atención':'Aviso'}</span>${esc(a.txt)}${a.sub?'<small>'+esc(a.sub)+'</small>':''}</span></li>`).join('')+'</ul>':'<p class="empty">Sin alertas. '+(occ.length?'':'Cargá pacientes en la pestaña Camas.')+'</p>';
  h+=`<h2 style="margin-top:8px">Agenda del día</h2><div class="dnav"><button class="ic" data-dd="-1" aria-label="Día anterior">◀</button><input type="date" id="day" value="${day}"><button class="ic" data-dd="1" aria-label="Día siguiente">▶</button>${day!==t?'<button class="btn g" data-dd="0">Hoy</button>':''}</div>`;
@@ -170,14 +195,48 @@ function vCama(c){const b=bed(c),t=today();
   `<form class="add" data-add="img"><div><label>Tipo</label><select name="t">${TIMG.map(v=>'<option>'+v+'</option>').join('')}</select></div><div><label>Fecha</label><input name="f" type="date" required value="${t}"></div><div><label>Detalle</label><input name="q" maxlength="60" placeholder="Opcional"></div><div><label><input type="checkbox" name="ok" checked style="width:auto;min-height:auto"> Ya realizada</label></div><button class="btn">Agregar</button></form>`);
  h+=sec('est','Estudios y cultivos pendientes',sorted(b.est),x=>`<div class="it ${x.ok?'ok':''}"><div><b>${esc(x.t)}</b>${x.q?' · '+esc(x.q):''}<small>${when(x)}</small></div>${act('est',x)}</div>`,
   `<form class="add" data-add="est"><div><label>Tipo</label><select name="t">${TEST.map(v=>'<option>'+v+'</option>').join('')}</select></div><div><label>Detalle</label><input name="q" maxlength="60" placeholder="Ej.: 2 muestras, resultado"></div><div><label>Fecha (programado o resultado)</label><input name="f" type="date" value="${add(t,2)}"></div><button class="btn">Agregar</button></form>`);
- h+=sec('rev','Revisión de indicaciones',[...(b.rev||[])].sort((x,y)=>(x.ok-y.ok)||(x.lv==='alta'?-1:1)),x=>`<div class="it ${x.ok?'ok':''}"><div><span class="lv ${x.lv==='alta'?'alta':'media'}">${x.lv==='alta'?'Urgente':'Revisar'}</span><b>${esc(x.q)}</b>${x.d?'<small>'+esc(x.d)+'</small>':''}<small>${fd(x.f)}${x.ok?' · resuelto':''}</small></div>${act('rev',x)}</div>`,
-  `<form class="add" data-add="rev"><div><label>Qué revisar</label><input name="q" required maxlength="90" placeholder="Ej.: enoxaparina sin ajuste renal"></div><div><label>Detalle</label><input name="d" maxlength="160"></div><div><label>Nivel</label><select name="lv"><option value="media">Revisar</option><option value="alta">Urgente</option></select></div><button class="btn">Agregar</button></form>`);
+ {const rv=(b.rev||[]).map(x=>({...x,c,L:lvOf(x),age:dd(t,x.f||t)})).sort(srt);
+ h+=sec('rev','Hallazgos y tareas',rv,x=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start">${card(x,true)}<button class="ic" data-del="rev:${x.id}" aria-label="Borrar" style="margin-top:8px">✕</button></div>`,
+  `<form class="add" data-add="rev"><div><label>Hallazgo</label><input name="q" required maxlength="110" placeholder="Ej.: enoxaparina sin ajuste renal"></div><div><label>Hoy: qué hacer</label><input name="hoy" maxlength="160" placeholder="Ej.: ajustar a 1 mg/kg c/24 h"></div><div><label>Datos que lo sostienen</label><input name="d" maxlength="200" placeholder="Ej.: Cr 2,1 · ClCr 28"></div><div><label>Guía</label><input name="g" maxlength="80" placeholder="Ej.: KDIGO"></div><div><label>Nivel</label><select name="lv">${Object.entries(LV).map(([k,l])=>`<option value="${k}" ${k==='importante'?'selected':''}>${l.n}</option>`).join('')}</select></div><button class="btn">Agregar</button></form>`)}
  h+=`<section class="sec"><h3>Alta o cambio de cama</h3><p class="hint">Borra todos los datos de la cama ${c} y la deja libre.</p><button class="btn d" id="alta">Dar de alta / liberar cama ${c}</button></section>`;
  app.innerHTML=h}
 
+/* ---------- hallazgos / tareas / seguimiento ---------- */
+function finds(){const t=today();return CAMAS.flatMap(c=>(bed(c)?.rev||[]).map(x=>({...x,c,L:lvOf(x),age:dd(t,x.f||t)})))}
+const srt=(a,b)=>(a.ok-b.ok)||LR[a.L]-LR[b.L]||b.age-a.age||a.c-b.c;
+function card(x,chk){const L=LV[x.L],b=bed(x.c);
+ return`<div class="hz ${x.ok?'ok':''} ${chk?'':'nock'}" style="--lc:${L.c}">${chk?`<input type="checkbox" class="ck" data-okc="${x.c}:${x.id}" ${x.ok?'checked':''} aria-label="Marcar hecho">`:''}<div><div class="hh"><span class="lb" style="background:${L.c}">${L.n}</span><b class="hc" data-open="${x.c}">Cama ${x.c}</b><span class="mut">${esc(b?.ref||'')}${b?.dx?' · '+esc(b.dx):''}</span></div>
+ <p><b>Hoy:</b> ${esc(x.hoy||x.q)}${x.g?` <span class="gd">(Guía: ${esc(x.g)})</span>`:''}</p>${x.hoy?`<p class="q">${esc(x.q)}</p>`:''}${x.d?`<p class="ev">${esc(x.d)}</p>`:''}
+ <p class="mt">Abierto ${fd(x.f)}${x.ok?' · resuelto'+(x.okf?' '+fd(x.okf):''):x.age>=2?' · <span class="per">persistente '+x.age+' d</span>':x.age===1?' · desde ayer':' · nuevo hoy'}</p></div></div>`}
+const legend=()=>'<div class="leg">'+Object.values(LV).map(l=>`<span><i class="dot" style="background:${l.c}"></i><b>${l.n}</b> ${l.s}</span>`).join('')+'</div>';
+function kpis(F){const o=F.filter(x=>!x.ok);return`<div class="kpi k3"><div><b>${o.length}</b><span>abiertos</span></div><div><b class="r">${o.filter(x=>x.L==='critica').length}</b><span>críticos abiertos</span></div><div><b>${o.filter(x=>x.age>=2).length}</b><span>persistentes 48 h o más</span></div></div>`}
+function hallList(){const q=fQ.toLowerCase(),F=finds().filter(x=>(!fC||x.c==fC)&&(!fL||x.L===fL)&&(fE==='todos'||(fE==='abiertos'?!x.ok:x.ok))&&(!q||[x.q,x.hoy,x.d,x.g,bed(x.c)?.ref,bed(x.c)?.dx,'cama '+x.c].join(' ').toLowerCase().includes(q))).sort(srt);
+ return F.length?F.map(x=>card(x,false)).join(''):'<p class="empty">Sin hallazgos con estos filtros.</p>'}
+function vHall(){const F=finds(),occ=CAMAS.filter(bed);
+ app.innerHTML=`<h2>Hallazgos del día</h2><p class="hint" style="margin:4px 0 0">Revisión de indicaciones por cama · ${fd(today())}</p>${legend()}${kpis(F)}
+ <div class="flt"><select data-flt="fC" aria-label="Cama"><option value="">Todas las camas</option>${occ.map(c=>`<option value="${c}" ${fC==c?'selected':''}>Cama ${c}</option>`).join('')}</select>
+ <select data-flt="fL" aria-label="Nivel"><option value="">Todos los niveles</option>${Object.entries(LV).map(([k,l])=>`<option value="${k}" ${fL===k?'selected':''}>${l.n}</option>`).join('')}</select>
+ <select data-flt="fE" aria-label="Estado">${[['abiertos','Abiertos'],['resueltos','Resueltos'],['todos','Todos']].map(([k,n])=>`<option value="${k}" ${fE===k?'selected':''}>${n}</option>`).join('')}</select>
+ <input type="search" id="fq" placeholder="Buscar (fármaco, cama…)" value="${esc(fQ)}"></div><div id="hzl">${hallList()}</div>`}
+function vTareas(){const F=finds(),t=today(),o=F.filter(x=>!x.ok).sort(srt),h=F.filter(x=>x.ok&&x.okf===t).sort(srt);
+ app.innerHTML=`<h2>Tareas</h2>${legend()}<div class="top" style="margin:0"><button class="btn g" id="cp">Copiar lista para WhatsApp</button><span id="cpm" class="hint"></span></div>
+ <p class="para">PARA: MÉDICO A CARGO (${o.length})</p>${o.length?o.map(x=>card(x,true)).join(''):'<p class="empty">No hay tareas abiertas. 👏</p>'}
+ ${h.length?`<p class="para">HECHAS HOY (${h.length})</p>${h.map(x=>card(x,true)).join('')}`:''}<p class="hint">Tildá la casilla cuando lo cumplas: pasa a "Hechas hoy" y queda en el seguimiento. Si te equivocaste, destildala.</p>`}
+function vSeg(){const F=finds(),t=today(),o=F.filter(x=>!x.ok);
+ const rows=CAMAS.filter(bed).map(c=>{const f=F.filter(x=>x.c===c),a=f.filter(x=>!x.ok);return`<tr data-open="${c}" style="cursor:pointer"><td><b>${c}</b> <span class="mut">${esc(bed(c).ref||'')}</span></td><td>${a.length}</td><td class="${a.some(x=>x.L==='critica')?'per':''}">${a.filter(x=>x.L==='critica').length}</td><td>${a.filter(x=>x.age>=2).length}</td><td>${f.filter(x=>x.ok&&x.okf&&dd(t,x.okf)<7).length}</td></tr>`}).join('');
+ const days=[...Array(7)].map((_,i)=>add(t,-6+i)),cnt=days.map(d=>F.filter(x=>x.ok&&x.okf===d).length),mx=Math.max(1,...cnt);
+ const per=o.filter(x=>x.age>=2).sort(srt);
+ app.innerHTML=`<h2>Seguimiento</h2>${kpis(F)}
+ <h3 style="font-size:20px">Por cama</h3><table class="sg"><thead><tr><th>Cama</th><th>Abiertos</th><th>Críticos</th><th>≥ 48 h</th><th>Resueltos 7 d</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Sin pacientes.</td></tr>'}</tbody></table>
+ <h3 style="font-size:20px">Resueltos por día</h3>${days.map((d,i)=>`<div class="dbar"><span>${fd(d)}</span><span><i style="width:${cnt[i]/mx*100}%;${cnt[i]?'':'background:transparent'}"></i></span><b>${cnt[i]}</b></div>`).join('')}
+ <h3 style="font-size:20px;margin-top:18px">Persistentes 48 h o más</h3>${per.length?per.map(x=>card(x,true)).join(''):'<p class="empty">Ninguno. Todo lo crítico se resolvió en menos de 48 h.</p>'}`}
+function copyTasks(){const o=finds().filter(x=>!x.ok).sort(srt);
+ const txt='TAREAS · '+fd(today())+'\n'+o.map(x=>`${x.L==='critica'?'🔴':x.L==='importante'?'🟠':x.L==='mejora'?'🟡':'🟢'} C${x.c}: ${x.hoy||x.q}${x.age>=2?' (persistente '+x.age+' d)':''}`).join('\n');
+ (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>{$('#cpm').textContent='✓ Copiado'},()=>{$('#cpm').textContent='No se pudo copiar'})}
+
 function render(){for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===view||(typeof view==='number'&&b.dataset.v==='camas'));
  if(!ready){app.innerHTML='<p class="empty">Cargando tus camas…</p>';return}
- const y=scrollY;(view==='hoy'?vHoy:view==='camas'?vCamas:()=>vCama(view))();if(typeof view==='number')scrollTo(0,y)}
+ const y=scrollY;({hoy:vHoy,hall:vHall,tareas:vTareas,seg:vSeg,camas:vCamas}[view]||(()=>vCama(view)))();if(typeof view==='number')scrollTo(0,y)}
 
 /* ---------- guardar ---------- */
 const PK=K+'.pend',ARR=['atb','lab','img','est','rev'];
@@ -206,12 +265,14 @@ function st(t){$('#st').textContent=t}
 
 /* ---------- eventos ---------- */
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;openForm=null;render();scrollTo(0,0)}});
-app.addEventListener('click',e=>{const el=e.target.closest('[data-open],[data-v],[data-dd],[data-f],[data-ok],[data-del],[data-ext],#alta');if(!el)return;const c=view;
+app.addEventListener('click',e=>{if(e.target.closest('#cp')){copyTasks();return}
+ const ck=e.target.closest('[data-okc]');if(ck){const[c,id]=ck.dataset.okc.split(':');edit(+c,b=>{const x=(b.rev||[]).find(i=>i.id===id);if(x){x.ok=!x.ok;if(x.ok)x.okf=today();else delete x.okf}});return}
+ const el=e.target.closest('[data-open],[data-v],[data-dd],[data-f],[data-ok],[data-del],[data-ext],#alta');if(!el)return;const c=view;
  if(el.dataset.open){view=+el.dataset.open;openForm=null;render();scrollTo(0,0)}
  else if(el.dataset.v){view=el.dataset.v;render()}
  else if(el.dataset.dd){day=el.dataset.dd==='0'?today():add(day,+el.dataset.dd);render()}
  else if(el.dataset.f){openForm=openForm===el.dataset.f?null:el.dataset.f;render()}
- else if(el.dataset.ok){const[k,id]=el.dataset.ok.split(':');edit(c,b=>{const x=(b[k]||[]).find(i=>i.id===id);if(x){x.ok=!x.ok;if(x.ok&&(k==='lab'||k==='img')&&(!x.f||x.f>today()))x.f=today()}})}
+ else if(el.dataset.ok){const[k,id]=el.dataset.ok.split(':');edit(c,b=>{const x=(b[k]||[]).find(i=>i.id===id);if(x){x.ok=!x.ok;if(k==='rev'){if(x.ok)x.okf=today();else delete x.okf}if(x.ok&&(k==='lab'||k==='img')&&(!x.f||x.f>today()))x.f=today()}})}
  else if(el.dataset.del){const[k,id]=el.dataset.del.split(':');edit(c,b=>{b[k]=(b[k]||[]).filter(i=>i.id!==id)})}
  else if(el.dataset.ext){edit(c,b=>{const a=b.atb.find(i=>i.id===el.dataset.ext);if(a)a.dias=+a.dias+1})}
  else if(el.id==='alta'){if(el.dataset.sure){put(c,null);view='camas';render()}else{el.dataset.sure=1;el.textContent='¿Confirmás? Tocá de nuevo para borrar la cama '+c}}});
@@ -220,7 +281,9 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,c=view;
  const k=f.dataset.add,fd=new FormData(f),o={id:uid()};for(const[n,v]of fd)o[n]=typeof v==='string'?v.trim():v;
  if(k==='atb')o.dias=Math.max(1,+o.dias||1);else if(k!=='rev')o.ok=fd.has('ok');else o.ok=false;
  if(k==='rev')o.f=today();openForm=null;edit(c,b=>{(b[k]=b[k]||[]).push(o)})});
+app.addEventListener('input',e=>{if(e.target.id==='fq'){fQ=e.target.value;$('#hzl').innerHTML=hallList()}});
 app.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.flt){({fC:v=>fC=v,fL:v=>fL=v,fE:v=>fE=v})[t.dataset.flt](t.value);render();return}
  if(t.id==='day'&&t.value){day=t.value;render()}
  else if(t.dataset.meta){const v=t.value.trim();edit(view,b=>{b[t.dataset.meta]=v})}});
 
