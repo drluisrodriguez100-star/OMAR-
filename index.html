@@ -163,7 +163,7 @@ function rHoy(){if(!day)openDay(guessDay());const D=R[day],ex=S[date+'_'+day];
  if(day==='B'){const b=draft.box;h+=`<div class="warm">El boxeo cuenta como tu día aeróbico de la semana.</div>
   <div class="sets" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><span>Minutos</span><span>Esfuerzo 1–10</span>
   <input type="number" inputmode="numeric" id="bmin" value="${esc(b.min)}" placeholder="60"><input type="number" inputmode="numeric" id="brpe" min="1" max="10" value="${esc(b.rpe)}" placeholder="7"></div>`}
- else{h+='<div class="warm"><b>Entrada en calor:</b> 10 minutos de bicicleta o cinta.</div>';
+ else{h+='<div class="warm"><b>Entrada en calor:</b> 10 minutos de bicicleta o cinta.<br>Si cargás el peso y dejás las reps vacías, se guardan las reps que ves en gris.</div>';
   for(const e of D.ex){const id=e[0],E=EX[id],ls=lastSets(id,date+'_'+day),lt=ls?ls.sets[id]:null,
    lastTxt=lt?fd(ls.date)+': '+lt.filter(x=>num(x.r)>0).map(x=>(num(x.w)?num(x.w)+'kg×':'')+num(x.r)).join(' · '):'Sin registro previo',T=trend(id);
    h+=`<section class="ex"><h3>${E.n}</h3>
@@ -175,10 +175,15 @@ function rHoy(){if(!day)openDay(guessDay());const D=R[day],ex=S[date+'_'+day];
  h+=`<label class="meta" for="note" style="display:block;margin-top:14px">Notas del día</label><textarea id="note" rows="2" placeholder="Cómo te sentiste, molestias, sueño…">${esc(draft.note)}</textarea><p id="st"></p>`;
  app.innerHTML=h;stat()}
 const arrow=d=>d==='up'?'▲ mejora':d==='down'?'▼ bajó':'= igual';
-function collect(){const s={id:date+'_'+day,date,day,ts:Date.now(),note:draft.note.trim(),sets:{}};
- if(day==='B'){s.box={min:num(draft.box.min),rpe:num(draft.box.rpe)};if(!s.box.min)return null}
- else{for(const k in draft.sets){const v=draft.sets[k].filter(x=>num(x.r)>0).map(x=>({w:num(x.w),r:num(x.r)}));if(v.length)s.sets[k]=v}if(!Object.keys(s.sets).length)return null}
+function collect(dr=draft,dt=date,dy=day){const id=dt+'_'+dy,s={id,date:dt,day:dy,ts:Date.now(),note:(dr.note||'').trim(),sets:{}};
+ if(dy==='B'){s.box={min:num(dr.box?.min),rpe:num(dr.box?.rpe)};if(!s.box.min)return null}
+ else{for(const k in dr.sets||{}){const E=EX[k];if(!E)continue;const ls=lastSets(k,id),lt=ls?ls.sets[k]:null;
+  const v=dr.sets[k].map((x,i)=>{let r=num(x.r);const w=num(x.w);if(!r&&w>0)r=num(lt?.[i]?.r)||tgt(E.r);return{w,r}}).filter(x=>x.r>0);
+  if(v.length)s.sets[k]=v}if(!Object.keys(s.sets).length)return null}
  return s}
+function rescue(){let n=0;for(const id in drafts){const[dt,dy]=id.split('_');if(!R[dy]||dy==='B')continue;const s=collect(drafts[id],dt,dy);if(!s)continue;
+ const cur=S[id];const add=Object.keys(s.sets).filter(k=>!cur?.sets?.[k]);if(!cur||add.length){const m=cur?{...cur,sets:{...s.sets,...cur.sets},ts:Date.now()}:s;for(const k of add)m.sets[k]=s.sets[k];if(!m.note&&s.note)m.note=s.note;S[id]=m;pend[id]={ts:m.ts};n++}}
+ if(n){saveLocal();savePend()}return n}
 function doSave(){if(tab!=='hoy'){tab='hoy';render();return}
  const s=collect();if(!s){msg('Cargá al menos las reps de una serie'+(day==='B'?' (o los minutos)':'')+'.');return}
  delete drafts[s.id];saveDrafts();upsert(s);
@@ -248,7 +253,7 @@ function startTimer(sec){clearInterval(tm);const end=Date.now()+sec*1000,el=$('#
  const f=()=>{const r=Math.max(0,Math.round((end-Date.now())/1000));el.textContent='Descanso '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');if(!r){clearInterval(tm);el.textContent='¡A la serie!';el.className='done'}};f();tm=setInterval(f,500)}
 
 /* datos */
-loadLocal();render();
+loadLocal();rescue();render();
 (async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db'),us=await claude.use('user');if(!db||!us)return;
  uid=await us.id();if(!uid)return;const path='data/users/'+uid;col=db.collection(path);dbRef=id=>db.doc(path+'/'+id);
  let synced=false;
