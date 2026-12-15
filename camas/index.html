@@ -180,9 +180,27 @@ function render(){for(const b of document.querySelectorAll('nav button'))b.setAt
  const y=scrollY;(view==='hoy'?vHoy:view==='camas'?vCamas:()=>vCama(view))();if(typeof view==='number')scrollTo(0,y)}
 
 /* ---------- guardar ---------- */
+const PK=K+'.pend',ARR=['atb','lab','img','est','rev'];
+let pend={},seq=0,flushing=false,conn=false;try{pend=JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){pend={}}
+function savePend(){try{localStorage.setItem(PK,JSON.stringify(pend))}catch(e){}}
 function saveLocal(){try{localStorage.setItem(K,JSON.stringify(B))}catch(e){}}
-function put(c,b){if(b)B[c]=b;else delete B[c];saveLocal();
- if(db){const r=db.doc('camas/c'+c);(b?r.set(b):r.delete()).catch(()=>st('No se pudo guardar en tu cuenta. Revisá la conexión.'))}render()}
+function npend(){return Object.keys(pend).length}
+function stSave(){if(!ready)return;const n=npend();
+ if(n)st('⏳ '+n+(n>1?' camas con cambios':' cama con cambios')+' guardados en este celular, subiendo a tu cuenta…');
+ else if(conn)st('✓ Todo guardado en tu cuenta.');}
+function put(c,b){const prev=B[c],p=pend[c]||{tomb:[]};
+ if(b){for(const k of ARR){const ids=new Set((b[k]||[]).map(i=>i.id));for(const i of(prev&&prev[k])||[])if(!ids.has(i.id)&&!p.tomb.includes(i.id))p.tomb.push(i.id)}B[c]=b;p.gone=false}
+ else{delete B[c];p.gone=true}
+ p.seq=++seq;pend[c]=p;savePend();saveLocal();render();stSave();flush()}
+function merge(srv,loc,tomb){if(!srv)return loc;const o={...srv,...loc};
+ for(const k of ARR){const m=new Map();for(const i of srv[k]||[])m.set(i.id,i);for(const i of loc[k]||[])m.set(i.id,i);o[k]=[...m.values()].filter(i=>!tomb.includes(i.id))}return o}
+async function flush(){if(!db||flushing||!navigator.onLine&&navigator.onLine!==undefined)return;flushing=true;
+ try{for(const c of Object.keys(pend)){const p=pend[c],sq=p.seq,b=B[c],r=db.doc('camas/c'+c);
+  try{await(p.gone||!b?r.delete():r.set(b));if(pend[c]&&pend[c].seq===sq){delete pend[c];savePend()}}
+  catch(e){st('⚠️ No se pudo subir la cama '+c+'. Quedó guardada en este celular; reintento en 20 s.');flushing=false;return}}}
+ finally{flushing=false}stSave()}
+setInterval(flush,20000);addEventListener('online',flush);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()});
 function edit(c,f){const b=JSON.parse(JSON.stringify(bed(c)||empty(c)));f(b);put(c,b)}
 function st(t){$('#st').textContent=t}
 
@@ -215,7 +233,8 @@ const tmo=setTimeout(()=>useLocal('Tu cuenta tarda en responder: muestro la últ
  d.collection('camas').onSnapshot(s=>{if(s.metadata?.fromCache&&!ready)return;
   const n={};for(const x of s.docs){const v=x.data();if(v&&CAMAS.includes(+v.cama))n[v.cama]=JSON.parse(JSON.stringify(v))}
   if(s.metadata?.fromCache&&local)return;
-  B=n;saveLocal();clearTimeout(tmo);if(!db||local){db=d;local=false;ready=true;st('Conectado a tu cuenta. Solo vos podés verlo.')}
+  for(const c of Object.keys(pend)){const p=pend[c];if(p.gone)delete n[c];else if(B[c])n[c]=merge(n[c],B[c],p.tomb||[])}
+  B=n;saveLocal();clearTimeout(tmo);conn=true;if(!db||local){db=d;local=false;ready=true}stSave();flush();
   const a=document.activeElement;if(a&&a.matches('input,select,textarea')&&app.contains(a))return;render()},
   ()=>{clearTimeout(tmo);useLocal('No se pudo leer tu cuenta: muestro la copia de este celular.')})
  }catch(e){clearTimeout(tmo);useLocal('No se pudo conectar con tu cuenta. Recargá la página.')}})();
