@@ -4,26 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenda camas 20–28</title>
-<meta name="claude:search" content="Agenda diaria para nueve camas de internación, de la 20 a la 28, con hallazgos del pase de sala por colores (crítico, importante, mejora, en meta), lista de tareas para el médico a cargo con casillas para tildar, y seguimiento de lo pendiente por más de 48 horas. Se cargan antibióticos con días de tratamiento, laboratorios, imágenes y estudios pendientes. Muestra alertas cuando un antibiótico finaliza, cuando la última radiografía tiene más de tres días y cuando hay estudios para hoy o los próximos días. Es como un tablero de pase de sala o un checklist de seguimiento por cama, y se libera la cama con un botón al alta.">
+<meta name="claude:search" content="Agenda diaria para nueve camas de internación, de la 20 a la 28, con hallazgos del pase de sala por colores (crítico, importante, mejora, en meta), lista de tareas para el médico a cargo con casillas para tildar, y seguimiento de lo pendiente por más de 48 horas. Se cargan antibióticos con días de tratamiento, laboratorios, imágenes y estudios pendientes. Muestra alertas cuando un antibiótico finaliza, cuando la última radiografía tiene más de tres días y cuando hay estudios para hoy o los próximos días. La pestaña Hoy muestra un saludo con anillo de adherencia, leyenda de colores (incluido gris para rechazado), barras apiladas de hallazgos abiertos por cama, adherencia de los últimos 14 días y tarjetas con las cifras de la corrida. Es como un tablero de pase de sala o un checklist de seguimiento por cama, y se libera la cama con un botón al alta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#04140d);--ink:light-dark(#101312,#eef5f1);--mut:light-dark(#57605c,#9db3a8);
---em:#00a86b;--emk:light-dark(#007a4e,#3fd69b);--pk:light-dark(#ffd6e0,#4a1e2a);--pki:light-dark(#7a1030,#ffc2d1);
---card:light-dark(#f2f5f3,#0c2219);--line:light-dark(#dbe3df,#1d3a2d);
+--bg:light-dark(#eef0f2,#111416);--pane:light-dark(#ffffff,#1a1e21);--ink:light-dark(#1c1f21,#eef1f3);--mut:light-dark(#686e73,#a3abb1);
+--em:#1f9d55;--emk:light-dark(#157a41,#5fd393);--pk:light-dark(#ffd6e0,#4a1e2a);--pki:light-dark(#7a1030,#ffc2d1);
+--card:light-dark(#f3f4f6,#24292d);--line:light-dark(#e3e6e9,#30363b);--pill:light-dark(#4b5055,#e3e6e9);--pillk:light-dark(#fff,#1a1e21);
+--exe:light-dark(#7fd19f,#4fae78);--rej:light-dark(#b9bfc5,#6c747b);
 --hi:light-dark(#c8102e,#ff6b7f);--md:light-dark(#9a5b00,#f2b84b);--lo:light-dark(#2d5f8a,#8cc4f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
-header{background:var(--em);color:#fff;padding:18px 16px 0}
-.w{max-width:960px;margin:0 auto}
-header h1{font-size:clamp(30px,7vw,46px)}
-header p{margin:4px 0 12px;opacity:.92}
-nav{display:flex;gap:4px}
-nav button{flex:1;background:transparent;color:#fff;border:0;padding:12px;font-weight:800;font-size:17px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
-nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+header{background:var(--pane);border-bottom:1px solid var(--line);padding:12px 16px}
+.w{max-width:1240px;margin:0 auto}
+header .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:20px;font-weight:800}
+nav{display:flex;gap:6px}
+nav button{background:transparent;color:var(--ink);border:0;padding:10px 18px;font-weight:600;font-size:17px;border-radius:999px;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--pill);color:var(--pillk);font-weight:800}
 main{padding:16px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--emk);outline-offset:2px}
@@ -73,7 +74,7 @@ input,select,textarea{border:2px solid var(--line);background:var(--bg);border-r
 .bar i.end{background:var(--hi)}
 #st{font-size:13px;color:var(--mut)}
 .empty{background:var(--card);padding:14px;border-radius:12px}
-nav{overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 auto;font-size:14px;padding:12px 7px}
+nav{overflow-x:auto;scrollbar-width:none;max-width:100%}nav button{flex:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 14px;font-size:13px;color:var(--mut)}
 .leg b{color:var(--ink)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}
 .kpi.k3 div:first-child{background:var(--card);color:inherit}.kpi .r{color:var(--hi)}
@@ -94,12 +95,41 @@ table.sg{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 18px}
 .sg th{font-size:12px;color:var(--mut);font-weight:600}
 .dbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
 .dbar i{display:block;height:12px;border-radius:4px;background:var(--em)}
+.pn{background:var(--pane);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:24px}
+.eb{font-weight:600;color:var(--mut);margin:0 0 4px}
+.hero h2{font-size:clamp(32px,5vw,46px);margin-bottom:8px}
+.hero p.s{margin:0;font-size:clamp(17px,2.2vw,22px)}
+.dn{width:clamp(104px,16vw,150px);height:auto}.dn text{fill:var(--ink)}.dn .dl{fill:var(--mut)}
+.lg2{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 20px}
+.lg2>span{white-space:nowrap}.lg2 .mut{font-size:15px}
+.lg2 .ttl{font-weight:800;color:var(--mut);margin-inline-end:4px}
+.hb{margin-inline-start:auto;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.help{padding:0 20px 6px;font-size:15px}.help dt{font-weight:800;margin-top:8px}.help dd{margin:0;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}.hero svg{justify-self:start}}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.ch h3{font-size:18px;font-weight:800;line-height:1.3}.ch h3::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--em);margin-inline-end:8px}
+.chip{background:var(--card);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.sr{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 12px;align-items:center;margin:10px 0;font-size:15px;cursor:pointer}
+.sr .n{grid-column:2;font-size:14px;color:var(--mut)}.sr .n b{color:var(--ink)}
+.sb{display:flex;gap:2px;height:10px}.sb i{display:block;height:100%;border-radius:4px;min-width:4px}
+.ml{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);margin-top:12px}.ml i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.adh{display:grid;gap:6px;align-items:end;height:170px;padding-top:8px}
+.adh>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:13px}
+.adh i{display:block;width:min(44px,80%);border-radius:4px 4px 0 0;background:var(--exe);min-height:3px}.adh .td i{background:var(--em)}
+.adh b{font-size:13px}.adh span{color:var(--mut)}
+.ct{background:var(--card);border:0;border-radius:12px;padding:12px 18px;font-size:19px;font-weight:800;margin:0 0 12px}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.tl>div{background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.tl b{display:block;font-size:34px;line-height:1.1;font-weight:800}.tl b.r{color:var(--hi)}.tl span{color:var(--mut)}
+.tl [data-v]{cursor:pointer}
+.rj{border:1px solid var(--line);background:var(--pane);border-radius:8px;padding:4px 10px;min-height:36px;cursor:pointer;font-size:14px;margin-inline-start:6px}
 </style>
 </head>
 <body>
 <header><div class="w">
-<h1>Camas 20–28</h1>
-<p>Pase de sala · hallazgos · tareas · seguimiento</p>
+<h1>Camas 20–28 · UTI-1</h1>
 <nav role="tablist"><button role="tab" data-v="hoy">Hoy</button><button role="tab" data-v="hall">Hallazgos</button><button role="tab" data-v="tareas">Tareas</button><button role="tab" data-v="seg">Seguimiento</button><button role="tab" data-v="camas">Camas</button></nav>
 </div></header>
 <div class="w" style="padding:10px 16px 0"><p id="st" style="margin:0"></p></div>
@@ -109,9 +139,10 @@ table.sg{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 18px}
 const CAMAS=[20,21,22,23,24,25,26,27,28],K='camasUTI.v1';
 const TIMG=['Rx tórax','Rx abdomen','Rx otra','TAC','Ecografía','Ecocardiograma','RMN','Otra'];
 const TEST=['Hemocultivo','Urocultivo','Cultivo de secreción','Mini-BAL / aspirado','Interconsulta','Procedimiento','Otro'];
-let B={},view='hoy',day=today(),db=null,ready=false,local=false,openForm=null,fC='',fL='',fE='abiertos',fQ='';
+let help=false,B={},view='hoy',day=today(),db=null,ready=false,local=false,openForm=null,fC='',fL='',fE='abiertos',fQ='';
 const LV={critica:{n:'Crítico',s:'atender primero',c:'#c8102e'},importante:{n:'Importante',s:'resolver hoy',c:'#d9630b'},mejora:{n:'Mejora',s:'o cerca de la meta',c:'#b98900'},ok:{n:'En meta',s:'controlado',c:'#00a86b'}};
 const LR={critica:0,importante:1,mejora:2,ok:3};
+const RJ={n:'Rechazado',c:'#8f979e'},openF=x=>!x.ok&&!x.rech;
 const lvOf=x=>x.lv==='alta'?'critica':x.lv==='media'?'importante':LV[x.lv]?x.lv:'importante';
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -136,7 +167,7 @@ function alerts(c){const b=bed(c);if(!b)return[];const t=today(),o=[];
   else if(r===1)A('media',a.d+': finaliza mañana','Día '+n+' de '+a.dias+' · fin '+fd(fin));
   else if(r<=3&&n>=1)A('info',a.d+': quedan '+(r+1)+' días','Día '+n+' de '+a.dias+' · fin '+fd(fin))
   if(r>=0&&/confirmar|no definida|no consignada/i.test(a.obs||''))A('media',a.d+': duración a confirmar con Infectología','Día '+n+' · fin provisorio '+fd(fin))}
- for(const x of b.rev||[])if(!x.ok){const L=lvOf(x);A(L==='critica'?'alta':L==='importante'?'media':'info',(x.hoy?'Hoy: '+x.hoy:x.q),x.hoy?x.q:(x.d||''))}
+ for(const x of b.rev||[])if(!x.ok&&!x.rech&&lvOf(x)!=='ok'){const L=lvOf(x);A(L==='critica'?'alta':L==='importante'?'media':'info',(x.hoy?'Hoy: '+x.hoy:x.q),x.hoy?x.q:(x.d||''))}
  const atbAct=b.atb.some(a=>atbInfo(a,t).act);
  const cult=b.est.filter(e=>!e.ok&&/cultivo|BAL/i.test(e.t));
  if(atbAct&&cult.length)A('media','ATB en curso con '+cult.length+' cultivo'+(cult.length>1?'s':'')+' pendiente'+(cult.length>1?'s':''),cult.map(e=>e.t).join(', ')+'. Revisar resultado para ajustar.');
@@ -156,12 +187,35 @@ const RANK={alta:0,media:1,info:2};
 function allAlerts(){return CAMAS.flatMap(alerts).sort((a,b)=>RANK[a.lv]-RANK[b.lv]||a.c-b.c)}
 
 /* ---------- vistas ---------- */
-function vHoy(){const al=allAlerts(),t=today(),occ=CAMAS.filter(bed),atbN=occ.reduce((s,c)=>s+bed(c).atb.filter(a=>atbInfo(a,t).act).length,0);
- let h=`<div class="kpi"><div><b>${al.filter(a=>a.lv==='alta').length}</b><span>alertas urgentes</span></div><div><b>${atbN}</b><span>ATB en curso</span></div><div><b>${occ.length}/9</b><span>camas ocupadas</span></div></div>`;
- {const F=finds().filter(x=>!x.ok);h+=`<button class="btn g" data-v="tareas" style="width:100%;margin:0 0 14px;text-align:start">📋 ${F.length} tareas abiertas · ${F.filter(x=>x.L==='critica').length} críticas · ${F.filter(x=>x.age>=2).length} persistentes ≥ 48 h →</button>`}
- h+='<h2>Alertas</h2>';
- h+=al.length?'<ul class="al">'+al.map(a=>`<li class="${a.lv}" data-open="${a.c}"><span class="cm">${a.c}</span><span><span class="lv ${a.lv}">${a.lv==='alta'?'Urgente':a.lv==='media'?'Atención':'Aviso'}</span>${esc(a.txt)}${a.sub?'<small>'+esc(a.sub)+'</small>':''}</span></li>`).join('')+'</ul>':'<p class="empty">Sin alertas. '+(occ.length?'':'Cargá pacientes en la pestaña Camas.')+'</p>';
- h+=`<h2 style="margin-top:8px">Agenda del día</h2><div class="dnav"><button class="ic" data-dd="-1" aria-label="Día anterior">◀</button><input type="date" id="day" value="${day}"><button class="ic" data-dd="1" aria-label="Día siguiente">▶</button>${day!==t?'<button class="btn g" data-dd="0">Hoy</button>':''}</div>`;
+function corr(d){const F=finds().filter(x=>x.L!=='ok'&&(x.f||d)<=d&&!(x.ok&&(!x.okf||x.okf<d))&&!(x.rech&&(!x.rf||x.rf<d)));
+ const ex=F.filter(x=>x.ok&&x.okf===d).length,rj=F.filter(x=>x.rech&&x.rf===d).length;return{F,ex,rj,n:F.length,adh:F.length?Math.round(ex/F.length*100):null}}
+function dm(s){const d=pd(s);return p2(d.getDate())+'/'+p2(d.getMonth()+1)}
+function vHoy(){const t=today(),C=corr(t),o=finds().filter(openF),al=allAlerts(),occ=CAMAS.filter(bed);
+ const crit=o.filter(x=>x.L==='critica').length,per=o.filter(x=>x.age>=2).length,hr=new Date().getHours();
+ const dl=pd(t).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}),a=C.adh??0,P=326.7;
+ let h=`<section class="pn hero"><div><p class="eb">${esc(dl.charAt(0).toUpperCase()+dl.slice(1))}</p><h2>${hr<13?'Buen día':hr<20?'Buenas tardes':'Buenas noches'}</h2>
+ <p class="s"><b>Corrida de hoy · UTI-1:</b> ${crit} crítico${crit===1?'':'s'}, ${o.length} abierto${o.length===1?'':'s'}, ${per} persistente${per===1?'':'s'}.</p></div>
+ <svg class="dn" viewBox="0 0 120 120" role="img" aria-label="Adherencia de hoy ${C.adh==null?'sin datos':a+'%'}"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--em)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${a/100*P} ${P}" transform="rotate(-90 60 60)"/><text x="60" y="63" text-anchor="middle" font-size="27" font-weight="800">${C.adh==null?'—':a+'%'}</text><text class="dl" x="60" y="82" text-anchor="middle" font-size="12">adherencia</text></svg></section>`;
+ h+=`<section class="pn" style="padding:0"><div class="lg2"><span class="ttl">Colores</span>${COL.map(([k,n,s,c])=>`<span><i class="dot" style="background:${c}"></i><b>${k}</b> <span class="mut">${n} · ${s}</span></span>`).join('')}<button class="hb" id="hb" aria-expanded="${help}">¿Qué significa cada cosa?</button></div>
+ ${help?`<dl class="help"><dt>Corrida</dt><dd>Los hallazgos vigentes de un día: los abiertos más los que se ejecutaron o rechazaron ese día. Los "en meta" no cuentan.</dd><dt>Adherencia</dt><dd>Porcentaje de la corrida que se ejecutó (tildado) ese día. Rechazar no suma ni resta: queda en gris.</dd><dt>Persistente</dt><dd>Hallazgo abierto hace 48 h o más.</dd><dt>Rechazado</dt><dd>El médico decidió que no corresponde. Se puede reabrir.</dd><dt>Alertas</dt><dd>Automáticas: antibióticos que terminan, Rx de más de 3 días, estudios y cultivos pendientes.</dd></dl>`:''}</section>`;
+ const SG=[['critica',LV.critica.c,'Crítico'],['importante',LV.importante.c,'Importante'],['mejora',LV.mejora.c,'Mejora'],['ex','var(--exe)','Ejecutado'],['rj','var(--rej)','Rechazado']];
+ const cnt=F=>({critica:F.filter(x=>openF(x)&&x.L==='critica').length,importante:F.filter(x=>openF(x)&&x.L==='importante').length,mejora:F.filter(x=>openF(x)&&x.L==='mejora').length,ex:F.filter(x=>x.ok).length,rj:F.filter(x=>x.rech).length,n:F.length});
+ const rowsB=[['Total','',cnt(C.F)],...occ.map(c=>['Cama '+c,c,cnt(C.F.filter(x=>x.c===c))])],mx=Math.max(1,...rowsB.map(r=>r[2].n));
+ const bars=occ.length?rowsB.map(([l,c,k])=>{const op=k.critica+k.importante+k.mejora;return`<div class="sr" ${c?`data-open="${c}"`:''}><span>${c?'Cama <b>'+c+'</b>':'<b>Total</b>'}</span><span class="sb">${SG.filter(g=>k[g[0]]).map(g=>`<i style="width:${k[g[0]]/mx*100}%;background:${g[1]}" title="${l} · ${g[2]}: ${k[g[0]]}"></i>`).join('')||'<i style="width:100%;background:var(--line)"></i>'}</span><span class="n"><b>${op}</b> abierto${op===1?'':'s'} · ${k.n?Math.round(k.ex/k.n*100):0}% adh.</span></div>`}).join('')+`<div class="ml">${SG.map(g=>`<span><i style="background:${g[1]}"></i>${g[2]}</span>`).join('')}</div>`:'<p class="empty">Sin pacientes cargados. Ingresalos en la pestaña Camas.</p>';
+ const D=[...Array(14)].map((_,i)=>add(t,i-13)).map(d=>({d,...corr(d)})).filter(x=>x.n),sk=D.length>7;
+ const ch=D.length?`<div class="adh" style="grid-template-columns:repeat(${D.length},minmax(0,1fr))">${D.map((x,i)=>{const sh=!sk||i%2===(D.length-1)%2;return`<div class="${x.d===t?'td':''}" title="${fd(x.d)} · ${x.ex} de ${x.n} ejecutados (${x.adh}%)${x.rj?' · '+x.rj+' rechazados':''}"><b>${sh?x.adh+'%':''}</b><i style="height:${Math.max(2,x.adh)}%"></i><span>${sh?dm(x.d):''}</span></div>`}).join('')}</div>`:'<p class="empty">Todavía no hay corridas. Se arma sola a medida que cargás y tildás hallazgos.</p>';
+ h+=`<div class="two"><section class="pn"><div class="ch"><h3>Hallazgos abiertos por cama</h3><span class="chip">Corrida ${dm(t)}</span></div>${bars}</section>
+ <section class="pn"><div class="ch"><h3>Adherencia últimos 14 días</h3><span class="chip">% ejecutados</span></div>${ch}</section></div>`;
+ const urg=al.filter(x=>x.lv==='alta').length;
+ h+=`<p class="ct">Corrida del ${dm(t)}/${t.slice(0,4)}</p><div class="tl">
+ <div data-v="camas"><b>${occ.length}</b><span>Pacientes analizados en la corrida · de 9 camas</span></div>
+ <div data-v="hall"><b>${C.n}</b><span>Hallazgos en la corrida · ${C.ex} ejecutados, ${C.rj} rechazados</span></div>
+ <div data-v="tareas"><b class="${crit?'r':''}">${crit}</b><span>Hallazgos críticos abiertos</span></div>
+ <div data-v="seg"><b class="${per?'r':''}">${per}</b><span>Persistentes 48 h o más</span></div>
+ <div><b class="${urg?'r':''}">${urg}</b><span>Alertas urgentes · ATB, Rx y estudios</span></div></div>`;
+ h+='<section class="pn"><div class="ch"><h3>Alertas</h3><span class="chip">'+al.length+'</span></div>';
+ h+=(al.length?'<ul class="al">'+al.map(a=>`<li class="${a.lv}" data-open="${a.c}"><span class="cm">${a.c}</span><span><span class="lv ${a.lv}">${a.lv==='alta'?'Urgente':a.lv==='media'?'Atención':'Aviso'}</span>${esc(a.txt)}${a.sub?'<small>'+esc(a.sub)+'</small>':''}</span></li>`).join('')+'</ul>':'<p class="empty">Sin alertas.</p>')+'</section>';
+ h+=`<section class="pn"><div class="ch"><h3>Agenda del día</h3></div><div class="dnav"><button class="ic" data-dd="-1" aria-label="Día anterior">◀</button><input type="date" id="day" value="${day}"><button class="ic" data-dd="1" aria-label="Día siguiente">▶</button>${day!==t?'<button class="btn g" data-dd="0">Hoy</button>':''}</div>`;
  let rows='';
  for(const c of CAMAS){const b=bed(c);if(!b)continue;const L=[];
   for(const a of b.atb){const i=atbInfo(a,day);if(i.act)L.push(`<li><b>${esc(a.d)}</b>: día ${i.n}/${esc(a.dias)}${i.r===0?' · <b style="color:var(--hi)">último día</b>':''}</li>`)}
@@ -169,7 +223,7 @@ function vHoy(){const al=allAlerts(),t=today(),occ=CAMAS.filter(bed),atbN=occ.re
   for(const x of b.img)if(x.f===day)L.push(`<li>${esc(x.t)}${x.ok?' ✓':''}</li>`);
   for(const x of b.est)if(x.f===day)L.push(`<li>${esc(x.t)}${x.q?': '+esc(x.q):''}${x.ok?' ✓':''}</li>`);
   if(L.length)rows+=`<div class="ag" data-open="${c}"><span class="cm">${c}</span><div><small class="hint">${esc(b.ref||'Sin referencia')}</small><ul>${L.join('')}</ul></div></div>`}
- h+=rows||'<p class="empty">Nada agendado para '+fd(day)+'.</p>';
+ h+=(rows||'<p class="empty">Nada agendado para '+fd(day)+'.</p>')+'</section>';
  app.innerHTML=h}
 function vCamas(){app.innerHTML='<div class="grid">'+CAMAS.map(c=>{const b=bed(c),al=alerts(c),x=al.some(a=>a.lv==='alta'),m=al.some(a=>a.lv==='media'),t=today();
  if(!b)return`<button class="bed" data-open="${c}"><b>${c}</b><small>Libre</small><small>Tocá para ingresar</small></button>`;
@@ -203,34 +257,35 @@ function vCama(c){const b=bed(c),t=today();
 
 /* ---------- hallazgos / tareas / seguimiento ---------- */
 function finds(){const t=today();return CAMAS.flatMap(c=>(bed(c)?.rev||[]).map(x=>({...x,c,L:lvOf(x),age:dd(t,x.f||t)})))}
-const srt=(a,b)=>(a.ok-b.ok)||LR[a.L]-LR[b.L]||b.age-a.age||a.c-b.c;
+const srt=(a,b)=>(!openF(a)-!openF(b))||LR[a.L]-LR[b.L]||b.age-a.age||a.c-b.c;
 function card(x,chk){const L=LV[x.L],b=bed(x.c);
- return`<div class="hz ${x.ok?'ok':''} ${chk?'':'nock'}" style="--lc:${L.c}">${chk?`<input type="checkbox" class="ck" data-okc="${x.c}:${x.id}" ${x.ok?'checked':''} aria-label="Marcar hecho">`:''}<div><div class="hh"><span class="lb" style="background:${L.c}">${L.n}</span><b class="hc" data-open="${x.c}">Cama ${x.c}</b><span class="mut">${esc(b?.ref||'')}${b?.dx?' · '+esc(b.dx):''}</span></div>
+ return`<div class="hz ${openF(x)?'':'ok'} ${chk?'':'nock'}" style="--lc:${x.rech?RJ.c:L.c}">${chk?`<input type="checkbox" class="ck" data-okc="${x.c}:${x.id}" ${x.ok?'checked':''} aria-label="Marcar hecho">`:''}<div><div class="hh"><span class="lb" style="background:${L.c}">${L.n}</span>${x.rech?`<span class="lb" style="background:${RJ.c}">Rechazado</span>`:''}<b class="hc" data-open="${x.c}">Cama ${x.c}</b><span class="mut">${esc(b?.ref||'')}${b?.dx?' · '+esc(b.dx):''}</span></div>
  <p><b>Hoy:</b> ${esc(x.hoy||x.q)}${x.g?` <span class="gd">(Guía: ${esc(x.g)})</span>`:''}</p>${x.hoy?`<p class="q">${esc(x.q)}</p>`:''}${x.d?`<p class="ev">${esc(x.d)}</p>`:''}
- <p class="mt">Abierto ${fd(x.f)}${x.ok?' · resuelto'+(x.okf?' '+fd(x.okf):''):x.age>=2?' · <span class="per">persistente '+x.age+' d</span>':x.age===1?' · desde ayer':' · nuevo hoy'}</p></div></div>`}
-const legend=()=>'<div class="leg">'+Object.values(LV).map(l=>`<span><i class="dot" style="background:${l.c}"></i><b>${l.n}</b> ${l.s}</span>`).join('')+'</div>';
-function kpis(F){const o=F.filter(x=>!x.ok);return`<div class="kpi k3"><div><b>${o.length}</b><span>abiertos</span></div><div><b class="r">${o.filter(x=>x.L==='critica').length}</b><span>críticos abiertos</span></div><div><b>${o.filter(x=>x.age>=2).length}</b><span>persistentes 48 h o más</span></div></div>`}
-function hallList(){const q=fQ.toLowerCase(),F=finds().filter(x=>(!fC||x.c==fC)&&(!fL||x.L===fL)&&(fE==='todos'||(fE==='abiertos'?!x.ok:x.ok))&&(!q||[x.q,x.hoy,x.d,x.g,bed(x.c)?.ref,bed(x.c)?.dx,'cama '+x.c].join(' ').toLowerCase().includes(q))).sort(srt);
+ <p class="mt">Abierto ${fd(x.f)}${x.rech?' · rechazado'+(x.rf?' '+fd(x.rf):''):x.ok?' · resuelto'+(x.okf?' '+fd(x.okf):''):x.age>=2?' · <span class="per">persistente '+x.age+' d</span>':x.age===1?' · desde ayer':' · nuevo hoy'}${chk&&!x.ok?`<button class="rj" data-rech="${x.c}:${x.id}">${x.rech?'Reabrir':'Rechazar'}</button>`:''}</p></div></div>`}
+const COL=[['Rojo','Crítico','atender primero',LV.critica.c],['Naranja','Importante','resolver hoy',LV.importante.c],['Amarillo','Mejora','o cerca de la meta',LV.mejora.c],['Verde','Hecho','en meta',LV.ok.c],['Gris','Rechazado','descartado por el médico',RJ.c]];
+const legend=()=>'<div class="leg">'+COL.map(([k,n,s,c])=>`<span><i class="dot" style="background:${c}"></i><b>${k}</b> ${n} · ${s}</span>`).join('')+'</div>';
+function kpis(F){const o=F.filter(openF);return`<div class="kpi k3"><div><b>${o.length}</b><span>abiertos</span></div><div><b class="r">${o.filter(x=>x.L==='critica').length}</b><span>críticos abiertos</span></div><div><b>${o.filter(x=>x.age>=2).length}</b><span>persistentes 48 h o más</span></div></div>`}
+function hallList(){const q=fQ.toLowerCase(),F=finds().filter(x=>(!fC||x.c==fC)&&(!fL||x.L===fL)&&(fE==='todos'||(fE==='abiertos'?openF(x):fE==='rechazados'?x.rech:x.ok))&&(!q||[x.q,x.hoy,x.d,x.g,bed(x.c)?.ref,bed(x.c)?.dx,'cama '+x.c].join(' ').toLowerCase().includes(q))).sort(srt);
  return F.length?F.map(x=>card(x,false)).join(''):'<p class="empty">Sin hallazgos con estos filtros.</p>'}
 function vHall(){const F=finds(),occ=CAMAS.filter(bed);
  app.innerHTML=`<h2>Hallazgos del día</h2><p class="hint" style="margin:4px 0 0">Revisión de indicaciones por cama · ${fd(today())}</p>${legend()}${kpis(F)}
  <div class="flt"><select data-flt="fC" aria-label="Cama"><option value="">Todas las camas</option>${occ.map(c=>`<option value="${c}" ${fC==c?'selected':''}>Cama ${c}</option>`).join('')}</select>
  <select data-flt="fL" aria-label="Nivel"><option value="">Todos los niveles</option>${Object.entries(LV).map(([k,l])=>`<option value="${k}" ${fL===k?'selected':''}>${l.n}</option>`).join('')}</select>
- <select data-flt="fE" aria-label="Estado">${[['abiertos','Abiertos'],['resueltos','Resueltos'],['todos','Todos']].map(([k,n])=>`<option value="${k}" ${fE===k?'selected':''}>${n}</option>`).join('')}</select>
+ <select data-flt="fE" aria-label="Estado">${[['abiertos','Abiertos'],['resueltos','Resueltos'],['rechazados','Rechazados'],['todos','Todos']].map(([k,n])=>`<option value="${k}" ${fE===k?'selected':''}>${n}</option>`).join('')}</select>
  <input type="search" id="fq" placeholder="Buscar (fármaco, cama…)" value="${esc(fQ)}"></div><div id="hzl">${hallList()}</div>`}
-function vTareas(){const F=finds(),t=today(),o=F.filter(x=>!x.ok).sort(srt),h=F.filter(x=>x.ok&&x.okf===t).sort(srt);
+function vTareas(){const F=finds(),t=today(),o=F.filter(openF).sort(srt),h=F.filter(x=>(x.ok&&x.okf===t)||(x.rech&&x.rf===t)).sort(srt);
  app.innerHTML=`<h2>Tareas</h2>${legend()}<div class="top" style="margin:0"><button class="btn g" id="cp">Copiar lista para WhatsApp</button><span id="cpm" class="hint"></span></div>
- <p class="para">PARA: MÉDICO A CARGO (${o.length})</p>${o.length?o.map(x=>card(x,true)).join(''):'<p class="empty">No hay tareas abiertas. 👏</p>'}
- ${h.length?`<p class="para">HECHAS HOY (${h.length})</p>${h.map(x=>card(x,true)).join('')}`:''}<p class="hint">Tildá la casilla cuando lo cumplas: pasa a "Hechas hoy" y queda en el seguimiento. Si te equivocaste, destildala.</p>`}
-function vSeg(){const F=finds(),t=today(),o=F.filter(x=>!x.ok);
- const rows=CAMAS.filter(bed).map(c=>{const f=F.filter(x=>x.c===c),a=f.filter(x=>!x.ok);return`<tr data-open="${c}" style="cursor:pointer"><td><b>${c}</b> <span class="mut">${esc(bed(c).ref||'')}</span></td><td>${a.length}</td><td class="${a.some(x=>x.L==='critica')?'per':''}">${a.filter(x=>x.L==='critica').length}</td><td>${a.filter(x=>x.age>=2).length}</td><td>${f.filter(x=>x.ok&&x.okf&&dd(t,x.okf)<7).length}</td></tr>`}).join('');
+ <p class="para">PARA: MÉDICO A CARGO (${o.length})</p>${o.length?o.map(x=>card(x,true)).join(''):'<p class="empty">No hay tareas abiertas.</p>'}
+ ${h.length?`<p class="para">HECHAS O RECHAZADAS HOY (${h.length})</p>${h.map(x=>card(x,true)).join('')}`:''}<p class="hint">Tildá la casilla cuando lo cumplas (verde, cuenta para la adherencia). Si no corresponde, tocá Rechazar (gris). Si te equivocaste, destildala o tocá Reabrir.</p>`}
+function vSeg(){const F=finds(),t=today(),o=F.filter(openF);
+ const rows=CAMAS.filter(bed).map(c=>{const f=F.filter(x=>x.c===c),a=f.filter(openF);return`<tr data-open="${c}" style="cursor:pointer"><td><b>${c}</b> <span class="mut">${esc(bed(c).ref||'')}</span></td><td>${a.length}</td><td class="${a.some(x=>x.L==='critica')?'per':''}">${a.filter(x=>x.L==='critica').length}</td><td>${a.filter(x=>x.age>=2).length}</td><td>${f.filter(x=>x.ok&&x.okf&&dd(t,x.okf)<7).length}</td></tr>`}).join('');
  const days=[...Array(7)].map((_,i)=>add(t,-6+i)),cnt=days.map(d=>F.filter(x=>x.ok&&x.okf===d).length),mx=Math.max(1,...cnt);
  const per=o.filter(x=>x.age>=2).sort(srt);
  app.innerHTML=`<h2>Seguimiento</h2>${kpis(F)}
  <h3 style="font-size:20px">Por cama</h3><table class="sg"><thead><tr><th>Cama</th><th>Abiertos</th><th>Críticos</th><th>≥ 48 h</th><th>Resueltos 7 d</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Sin pacientes.</td></tr>'}</tbody></table>
  <h3 style="font-size:20px">Resueltos por día</h3>${days.map((d,i)=>`<div class="dbar"><span>${fd(d)}</span><span><i style="width:${cnt[i]/mx*100}%;${cnt[i]?'':'background:transparent'}"></i></span><b>${cnt[i]}</b></div>`).join('')}
  <h3 style="font-size:20px;margin-top:18px">Persistentes 48 h o más</h3>${per.length?per.map(x=>card(x,true)).join(''):'<p class="empty">Ninguno. Todo lo crítico se resolvió en menos de 48 h.</p>'}`}
-function copyTasks(){const o=finds().filter(x=>!x.ok).sort(srt);
+function copyTasks(){const o=finds().filter(openF).sort(srt);
  const txt='TAREAS · '+fd(today())+'\n'+o.map(x=>`${x.L==='critica'?'🔴':x.L==='importante'?'🟠':x.L==='mejora'?'🟡':'🟢'} C${x.c}: ${x.hoy||x.q}${x.age>=2?' (persistente '+x.age+' d)':''}`).join('\n');
  (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>{$('#cpm').textContent='✓ Copiado'},()=>{$('#cpm').textContent='No se pudo copiar'})}
 
@@ -266,7 +321,9 @@ function st(t){$('#st').textContent=t}
 /* ---------- eventos ---------- */
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;openForm=null;render();scrollTo(0,0)}});
 app.addEventListener('click',e=>{if(e.target.closest('#cp')){copyTasks();return}
- const ck=e.target.closest('[data-okc]');if(ck){const[c,id]=ck.dataset.okc.split(':');edit(+c,b=>{const x=(b.rev||[]).find(i=>i.id===id);if(x){x.ok=!x.ok;if(x.ok)x.okf=today();else delete x.okf}});return}
+ const ck=e.target.closest('[data-okc]');if(ck){const[c,id]=ck.dataset.okc.split(':');edit(+c,b=>{const x=(b.rev||[]).find(i=>i.id===id);if(x){x.ok=!x.ok;if(x.ok){x.okf=today();delete x.rech;delete x.rf}else delete x.okf}});return}
+ const rj=e.target.closest('[data-rech]');if(rj){const[c,id]=rj.dataset.rech.split(':');edit(+c,b=>{const x=(b.rev||[]).find(i=>i.id===id);if(x){x.rech=!x.rech;if(x.rech){x.rf=today();x.ok=false;delete x.okf}else delete x.rf}});return}
+ if(e.target.closest('#hb')){help=!help;render();return}
  const el=e.target.closest('[data-open],[data-v],[data-dd],[data-f],[data-ok],[data-del],[data-ext],#alta');if(!el)return;const c=view;
  if(el.dataset.open){view=+el.dataset.open;openForm=null;render();scrollTo(0,0)}
  else if(el.dataset.v){view=el.dataset.v;render()}
